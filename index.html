@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173f35"><meta name="description" content="Perencana menu dan kalkulator bumbu dapur MBG">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<title>MBG Chef</title>
+<style>
+:root{--green:#173f35;--green2:#246b56;--mint:#e9f3ed;--paper:#f5f7f4;--ink:#1d2b25;--muted:#68776f;--line:#dce5de;--white:#fff;--orange:#e69b43}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--green);color:white;padding:20px max(18px,calc((100vw - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:#fff;color:var(--green);display:grid;place-items:center;font-size:23px;font-weight:800}
+h1{font-size:21px;margin:0}header p{margin:2px 0 0;color:#c9ddd3;font-size:13px}.install{border:1px solid #a9c5b8;background:transparent;color:white;border-radius:10px;padding:9px 13px;cursor:pointer}
+main{max-width:1180px;margin:auto;padding:20px 18px 90px}.tabs{display:flex;gap:8px;overflow:auto;padding:4px 0 15px}.tab{border:1px solid var(--line);background:white;color:var(--muted);padding:10px 14px;border-radius:12px;white-space:nowrap;cursor:pointer}.tab.active{background:var(--green);color:white;border-color:var(--green)}
+h2{font-size:22px;margin:8px 0 4px}.sub{color:var(--muted);margin:0 0 18px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 2px 8px #173f3508}.metric{font-size:27px;font-weight:750;color:var(--green)}.muted{color:var(--muted);font-size:13px}.section{margin-top:18px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--green);color:white;font-weight:600;cursor:pointer}.btn.secondary{background:var(--mint);color:var(--green)}.btn.warn{background:#fff0e8;color:#91491f}.btn:disabled{opacity:.5;cursor:not-allowed}
+label{display:block;font-weight:650;font-size:13px;margin:10px 0 5px}input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 11px;font:inherit;background:white;color:var(--ink)}textarea{min-height:76px;resize:vertical}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.formgrid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:580px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--muted);font-weight:650;background:#f9fbf9}.pill{display:inline-block;background:var(--mint);color:var(--green);padding:3px 8px;border-radius:20px;font-size:12px}.empty{padding:25px;text-align:center;color:var(--muted)}.recipe-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.recipe h3{margin:0 0 4px}.recipe p{margin:3px 0}.hide{display:none!important}.notice{background:#fff8e9;border:1px solid #f0dfb9;border-radius:12px;padding:12px;color:#6c5126;font-size:13px;margin:14px 0}.spice-row{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;align-items:end;margin:8px 0}.footer{color:var(--muted);font-size:12px;text-align:center;margin-top:28px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.recipe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){header{padding:15px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{padding:13px}.recipe-grid,.formgrid,.formgrid.three{grid-template-columns:1fr}.spice-row{grid-template-columns:1.5fr 1fr 1fr auto}.metric{font-size:23px}main{padding:15px 12px 70px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">M</div><div><h1>MBG Chef</h1><p>Perencana menu & kalkulator bumbu dapur</p></div></div><button class="install" id="installBtn" hidden>＋ Instal aplikasi</button></header>
+<main>
+<nav class="tabs" id="tabs">
+<button class="tab active" data-tab="home">Ringkasan</button><button class="tab" data-tab="recipes">Bank resep</button><button class="tab" data-tab="planner">Menu mingguan</button><button class="tab" data-tab="calculator">Kalkulator bumbu</button><button class="tab" data-tab="report">Rekap & ekspor</button>
+</nav>
+<section id="home" class="page">
+<h2>Selamat datang di dapur MBG</h2><p class="sub">Kelola resep, susun menu kerja, dan hitung kebutuhan bumbu dalam satu tempat.</p>
+<div class="grid">
+<div class="card"><div class="muted">Jumlah porsi produksi</div><div class="metric" id="dashPortions">1.240</div><div class="muted">Porsi per hari</div></div>
+<div class="card"><div class="muted">Resep tersimpan</div><div class="metric" id="dashRecipes">0</div><div class="muted">Di bank resep</div></div>
+<div class="card"><div class="muted">Menu terencana</div><div class="metric" id="dashMenus">0/5</div><div class="muted">Hari kerja</div></div>
+<div class="card"><div class="muted">Hitungan bumbu</div><div class="metric" id="dashCalcs">0</div><div class="muted">Resep masuk rekap</div></div>
+</div>
+<div class="notice">Catatan: jumlah bahan mentah utama tetap mengikuti perhitungan ahli gizi. Kalkulator ini membantu memperkirakan bumbu berdasarkan resep acuan dan jumlah porsi; koreksi rasa akhir tetap dilakukan oleh chef.</div>
+<div class="card section"><div class="row"><div><b>Pengaturan produksi</b><div class="muted">Ubah sesuai kebutuhan unit dapur.</div></div></div><div class="formgrid"><div><label>Porsi produksi per hari</label><input id="settingPortions" type="number" min="1" value="1240"></div><div><label>Hari operasional</label><input value="Senin–Jumat" disabled></div></div><div class="actions" style="margin-top:12px"><button class="btn" id="saveSettings">Simpan pengaturan</button></div></div>
+<div class="footer">Data disimpan di browser/perangkat ini. Gunakan ekspor cadangan secara berkala.</div>
+</section>
+<section id="recipes" class="page hide">
+<div class="row"><div><h2>Bank resep</h2><p class="sub">Simpan resep, kategori, biaya, dan catatan gizi.</p></div><button class="btn" id="addRecipe">＋ Tambah resep</button></div>
+<div id="recipeForm" class="card hide"><h3 id="recipeFormTitle">Tambah resep</h3><input type="hidden" id="recipeId"><div class="formgrid"><div><label>Nama masakan</label><input id="rName" placeholder="Contoh: Ayam teriyaki"></div><div><label>Kategori</label><select id="rCategory"><option>Karbohidrat</option><option>Protein hewani</option><option>Protein nabati</option><option>Sayuran</option><option>Buah</option><option>Lainnya</option></select></div><div><label>Biaya perkiraan per porsi (Rp)</label><input id="rCost" type="number" min="0" placeholder="Contoh: 4500"></div><div><label>Energi per porsi (kkal, opsional)</label><input id="rKcal" type="number" min="0"></div><div><label>Protein per porsi (g, opsional)</label><input id="rProtein" type="number" min="0" step=".1"></div><div><label>Catatan / bahan / cara singkat</label><input id="rNotes" placeholder="Catatan resep"></div></div><div class="actions" style="margin-top:12px"><button class="btn" id="saveRecipe">Simpan resep</button><button class="btn secondary" id="cancelRecipe">Batal</button></div></div>
+<div id="recipeList" class="recipe-grid section"></div>
+</section>
+<section id="planner" class="page hide">
+<h2>Menu mingguan</h2><p class="sub">Pilih masakan untuk setiap hari kerja. Data resep diambil dari bank resep.</p>
+<div id="plannerList" class="grid"></div>
+<div class="actions section"><button class="btn" id="savePlanner">Simpan menu mingguan</button><button class="btn secondary" id="printPlanner">Cetak / simpan PDF</button></div>
+</section>
+<section id="calculator" class="page hide">
+<h2>Kalkulator kebutuhan bumbu</h2><p class="sub">Masukkan takaran resep acuan dari pengalaman chef, lalu skala ke jumlah porsi produksi.</p>
+<div class="card"><div class="formgrid three"><div><label>Nama masakan</label><input id="cDish" placeholder="Contoh: Ayam kecap"></div><div><label>Porsi resep acuan</label><input id="cBase" type="number" min="1" value="100"></div><div><label>Porsi produksi</label><input id="cTarget" type="number" min="1" value="1240"></div></div>
+<div class="row section"><b>Daftar bumbu</b><button class="btn secondary" id="addSpice">＋ Tambah bumbu</button></div><div id="spiceRows"></div>
+<div class="row section"><div><div class="muted">Faktor pengali</div><div class="metric" id="factor">12,40×</div></div><button class="btn" id="calculate">Hitung kebutuhan</button></div><div id="calcOutput" class="section"></div>
+<div class="actions section"><button class="btn" id="addToReport">Masukkan ke rekap mingguan</button></div></div>
+</section>
+<section id="report" class="page hide">
+<h2>Rekap & ekspor</h2><p class="sub">Gabungan bumbu dari hitungan yang dimasukkan ke rekap.</p>
+<div class="card"><div class="row"><b>Daftar kebutuhan bumbu</b><div class="actions"><button class="btn secondary" id="exportCsv">Ekspor CSV</button><button class="btn secondary" id="backup">Cadangkan JSON</button><button class="btn secondary" id="restoreBtn">Impor JSON</button><input id="restoreFile" type="file" accept=".json,application/json" hidden></div></div><div id="reportTable" class="section"></div><div class="actions section"><button class="btn" id="printReport">Cetak / simpan PDF</button><button class="btn warn" id="clearReport">Kosongkan rekap</button></div></div>
+<div class="notice">Ekspor CSV dapat dibuka di Excel atau Google Sheets. Untuk PDF, pilih “Cetak / simpan PDF”, lalu pilih “Save as PDF” pada dialog cetak perangkat.</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id), days=['Senin','Selasa','Rabu','Kamis','Jumat'];
+const defaultData={portions:1240,recipes:[],planner:{},report:[],calcs:0};
+let data; try{data={...defaultData,...JSON.parse(localStorage.getItem('mbgChefData')||'{}')}}catch(e){data={...defaultData}}
+function save(){localStorage.setItem('mbgChefData',JSON.stringify(data));renderAll()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showTab(tab){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hide',p.id!==tab));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='planner')renderPlanner();if(tab==='report')renderReport()}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function renderHome(){$('dashPortions').textContent=Number(data.portions).toLocaleString('id-ID');$('dashRecipes').textContent=data.recipes.length;$('dashMenus').textContent=days.filter(d=>data.planner[d]).length+'/5';$('dashCalcs').textContent=data.calcs;$('settingPortions').value=data.portions}
+function renderRecipes(){let list=$('recipeList');list.innerHTML=data.recipes.length?data.recipes.map(r=>`<article class="card recipe"><span class="pill">${esc(r.category)}</span><h3>${esc(r.name)}</h3><p class="muted">${esc(r.notes||'Belum ada catatan')}</p><p><b>${r.cost?('Rp '+Number(r.cost).toLocaleString('id-ID')+'/porsi'):'Biaya belum diisi'}</b></p><p class="muted">${r.kcal||'—'} kkal · Protein ${r.protein||'—'} g</p><div class="actions section"><button class="btn secondary" onclick="editRecipe('${r.id}')">Edit</button><button class="btn warn" onclick="deleteRecipe('${r.id}')">Hapus</button></div></article>`).join(''):'<div class="card empty">Belum ada resep. Tekan “Tambah resep” untuk mulai mengisi bank resep.</div>'}
+$('addRecipe').onclick=()=>{clearRecipeForm();$('recipeForm').classList.remove('hide')};$('cancelRecipe').onclick=()=>$('recipeForm').classList.add('hide');
+function clearRecipeForm(){['recipeId','rName','rCost','rKcal','rProtein','rNotes'].forEach(id=>$(id).value='');$('rCategory').value='Karbohidrat';$('recipeFormTitle').textContent='Tambah resep'}
+$('saveRecipe').onclick=()=>{let name=$('rName').value.trim();if(!name)return alert('Nama masakan perlu diisi.');let id=$('recipeId').value||String(Date.now());let r={id,name,category:$('rCategory').value,cost:$('rCost').value,kcal:$('rKcal').value,protein:$('rProtein').value,notes:$('rNotes').value};let i=data.recipes.findIndex(x=>x.id===id);if(i>=0)data.recipes[i]=r;else data.recipes.push(r);$('recipeForm').classList.add('hide');save()};
+window.editRecipe=id=>{let r=data.recipes.find(x=>x.id===id);if(!r)return;$('recipeId').value=r.id;$('rName').value=r.name;$('rCategory').value=r.category;$('rCost').value=r.cost;$('rKcal').value=r.kcal;$('rProtein').value=r.protein;$('rNotes').value=r.notes;$('recipeFormTitle').textContent='Edit resep';$('recipeForm').classList.remove('hide')};
+window.deleteRecipe=id=>{if(confirm('Hapus resep ini?')){data.recipes=data.recipes.filter(r=>r.id!==id);save()}};
+function renderPlanner(){let box=$('plannerList');box.innerHTML=days.map(d=>`<div class="card"><b>${d}</b><label>Menu utama / masakan</label><select data-day="${d}"><option value="">-- Pilih resep --</option>${data.recipes.map(r=>`<option value="${r.id}" ${data.planner[d]===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}</select><div class="muted" style="margin-top:8px">${data.recipes.length} resep tersedia</div></div>`).join('')}
+$('savePlanner').onclick=()=>{document.querySelectorAll('[data-day]').forEach(s=>{if(s.value)data.planner[s.dataset.day]=s.value;else delete data.planner[s.dataset.day]});save();alert('Menu mingguan disimpan.')};
+function printContent(title,body){let w=window.open('','_blank');if(!w)return alert('Izinkan pop-up untuk mencetak.');w.document.write(`<html><head><title>${title}</title><style>body{font:14px Arial;padding:24px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:8px;text-align:left}h1{font-size:20px}</style></head><body><h1>${title}</h1>${body}</body></html>`);w.document.close();w.print()}
+$('printPlanner').onclick=()=>{let rows=days.map(d=>{let r=data.recipes.find(x=>x.id===data.planner[d]);return `<tr><td>${d}</td><td>${r?esc(r.name):'-'}</td><td>${r?esc(r.category):'-'}</td></tr>`}).join('');printContent('Menu Mingguan MBG',`<table><tr><th>Hari</th><th>Masakan</th><th>Kategori</th></tr>${rows}</table>`)}
+function addSpiceRow(name='',qty='',unit='gram'){let div=document.createElement('div');div.className='spice-row';div.innerHTML=`<div><label>Nama bumbu</label><input class="sp-name" placeholder="Contoh: Bawang putih" value="${esc(name)}"></div><div><label>Takaran</label><input class="sp-qty" type="number" min="0" step="any" placeholder="0" value="${qty}"></div><div><label>Satuan</label><select class="sp-unit">${['gram','kg','ml','liter','butir','siung','buah','sdt','sdm','batang','lembar','bungkus'].map(u=>`<option ${u===unit?'selected':''}>${u}</option>`).join('')}</select></div><button class="btn warn" type="button" aria-label="Hapus">×</button>`;div.querySelector('button').onclick=()=>div.remove();$('spiceRows').appendChild(div)}
+$('addSpice').onclick=()=>addSpiceRow();addSpiceRow('Bawang putih',500,'gram');addSpiceRow('Garam',200,'gram');addSpiceRow('Gula',150,'gram');
+function factor(){let b=Number($('cBase').value),t=Number($('cTarget').value);return b>0&&t>0?t/b:0}
+function updateFactor(){$('factor').textContent=factor().toLocaleString('id-ID',{maximumFractionDigits:3})+'×'}['cBase','cTarget'].forEach(id=>$(id).addEventListener('input',updateFactor));
+let currentCalc=[];
+$('calculate').onclick=()=>{let f=factor();if(!f)return alert('Porsi acuan dan produksi harus lebih dari nol.');let rows=[...document.querySelectorAll('.spice-row')].map(row=>({name:row.querySelector('.sp-name').value.trim(),qty:Number(row.querySelector('.sp-qty').value),unit:row.querySelector('.sp-unit').value})).filter(x=>x.name&&x.qty>0);currentCalc=rows.map(x=>({...x,result:x.qty*f}));$('calcOutput').innerHTML=currentCalc.length?`<div class="tablewrap"><table><tr><th>Bumbu</th><th>Takaran acuan</th><th>Kebutuhan produksi</th></tr>${currentCalc.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.qty} ${x.unit}</td><td><b>${x.result.toLocaleString('id-ID',{maximumFractionDigits:2})} ${x.unit}</b></td></tr>`).join('')}</table></div>`:'<p class="muted">Isi minimal satu bumbu dengan takaran lebih dari nol.</p>'};
+$('addToReport').onclick=()=>{if(!currentCalc.length)return alert('Hitung kebutuhan bumbu terlebih dahulu.');data.report.push({dish:$('cDish').value.trim()||'Masakan tanpa nama',day:new Date().toLocaleDateString('id-ID'),items:currentCalc.map(x=>({...x}))});data.calcs++;save();alert('Hitungan ditambahkan ke rekap.')};
+function renderReport(){let merged={};data.report.forEach(rec=>rec.items.forEach(x=>{let k=x.name.toLowerCase()+'|'+x.unit;if(!merged[k])merged[k]={name:x.name,unit:x.unit,qty:0,dishes:[]};merged[k].qty+=x.result;merged[k].dishes.push(rec.dish)}));let vals=Object.values(merged);$('reportTable').innerHTML=vals.length?`<div class="tablewrap"><table><tr><th>Nama bumbu</th><th>Total kebutuhan</th><th>Masakan</th></tr>${vals.map(x=>`<tr><td>${esc(x.name)}</td><td><b>${x.qty.toLocaleString('id-ID',{maximumFractionDigits:2})} ${esc(x.unit)}</b></td><td>${esc([...new Set(x.dishes)].join(', '))}</td></tr>`).join('')}</table></div><p class="muted">${data.report.length} hitungan tersimpan.</p>`:'<div class="empty">Belum ada hitungan. Gunakan kalkulator bumbu lalu tekan “Masukkan ke rekap mingguan”.</div>'}
+$('clearReport').onclick=()=>{if(confirm('Kosongkan semua rekap bumbu?')){data.report=[];data.calcs=0;save()}};
+$('exportCsv').onclick=()=>{let lines=[['Nama masakan','Nama bumbu','Kebutuhan','Satuan']];data.report.forEach(r=>r.items.forEach(x=>lines.push([r.dish,x.name,x.result,x.unit])));download('rekap-bumbu-mbg.csv','\ufeff'+lines.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv;charset=utf-8')};
+function download(name,content,type){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$('backup').onclick=()=>download('cadangan-mbg-chef.json',JSON.stringify(data,null,2),'application/json');
+$('restoreBtn').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=async e=>{try{let obj=JSON.parse(await e.target.files[0].text());if(!obj||!Array.isArray(obj.recipes))throw Error();data={...defaultData,...obj};save();alert('Cadangan berhasil dipulihkan.')}catch(err){alert('File cadangan tidak valid.')}e.target.value=''};
+$('printReport').onclick=()=>{let rows=[];data.report.forEach(r=>r.items.forEach(x=>rows.push(`<tr><td>${esc(r.dish)}</td><td>${esc(x.name)}</td><td>${x.result.toLocaleString('id-ID',{maximumFractionDigits:2})}</td><td>${esc(x.unit)}</td></tr>`)));printContent('Rekap Kebutuhan Bumbu MBG',`<table><tr><th>Masakan</th><th>Bumbu</th><th>Jumlah</th><th>Satuan</th></tr>${rows.join('')}</table>`)};
+$('saveSettings').onclick=()=>{let p=Number($('settingPortions').value);if(p<1)return alert('Porsi harus lebih dari nol.');data.portions=p;save();alert('Pengaturan disimpan.')};
+function renderAll(){renderHome();renderRecipes();if(!$('planner').classList.contains('hide'))renderPlanner();if(!$('report').classList.contains('hide'))renderReport()}
+renderAll();
+let deferredPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('installBtn').hidden=false});$('installBtn').onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('installBtn').hidden=true}else alert('Gunakan menu browser: Add to Home Screen / Install app.');};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
