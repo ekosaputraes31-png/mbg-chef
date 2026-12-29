@@ -212,4 +212,91 @@ async function copyText(txt,msg){
   }catch(e){alert('Gagal menyalin otomatis. Coba izinkan akses clipboard.')}
 }
 window.copyWaDay=d=>copyText(waRekap([d],d.toUpperCase()),'Rekap WA '+d+' disalin');
-$('copyWa4').addEventListener('click',()=>copyText(waRekap(WA_DAYS,'SENIN – KAMIS'),'Rekap WA Senin–Kamis disalin')
+$('copyWa4').addEventListener('click',()=>copyText(waRekap(WA_DAYS,'SENIN – KAMIS'),'Rekap WA Senin–Kamis disalin'));
+  $('copyWaAll').addEventListener('click',()=>copyText(waRekap(D,'SENIN – JUMAT'),'Rekap WA 5 hari disalin'));
+
+function renderOrders(){
+  $('ordersList').innerHTML=D.map(d=>{
+    const a=calc(d);
+    if(!a.length)return '<div class="card day"><h3>'+d+'</h3><div class="empty">Belum ada menu untuk hari ini.</div></div>';
+    return '<div class="card day"><h3>'+d+'</h3><div class="tablewrap"><table><tr><th>Bumbu</th><th>Total</th><th>Masakan</th></tr>'+
+      a.map(x=>'<tr><td>'+esc(x.name)+'</td><td><b>'+x.qty.toLocaleString('id-ID',{maximumFractionDigits:2})+' '+esc(x.unit)+'</b></td><td>'+esc(x.dishes.join(', '))+'</td></tr>').join('')+
+      '</table></div><div class="actions"><button class="btn" type="button" onclick="copyWaDay(\''+d+'\')">Salin WA '+d+'</button><button class="btn alt" type="button" onclick="exportD(\''+d+'\')">Ekspor '+d+'</button></div></div>';
+  }).join('');
+}
+function csv(d){
+  const rows=[['Hari','Nama bumbu','Kebutuhan','Satuan','Masakan']].concat(calc(d).map(x=>[d,x.name,x.qty,x.unit,x.dishes.join(', ')]));
+  return '\ufeff'+rows.map(a=>a.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');
+}
+window.exportD=d=>dl('order-'+d.toLowerCase()+'.csv',csv(d),'text/csv;charset=utf-8');
+$('csvAll').addEventListener('click',()=>dl('order-bumbu-5-hari.csv',D.map(csv).join('\n\n'),'text/csv;charset=utf-8'));
+
+$('printAll').addEventListener('click',()=>{
+  const body=D.map(d=>'<h2>'+esc(d)+'</h2><table><tr><th>Bumbu</th><th>Total</th><th>Masakan</th></tr>'+calc(d).map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.qty.toLocaleString('id-ID',{maximumFractionDigits:2}))+' '+esc(x.unit)+'</td><td>'+esc(x.dishes.join(', '))+'</td></tr>').join('')+'</table>').join('');
+  const w=window.open('','_blank');if(!w)return alert('Izinkan pop-up untuk cetak');
+  w.document.write('<html><head><title>Order bumbu</title><style>body{font:14px Arial;padding:20px}table{border-collapse:collapse;width:100%;margin-bottom:24px}td,th{border:1px solid #ccc;padding:7px;text-align:left}</style></head><body><h1>Order Bumbu 5 Hari</h1>'+body+'</body></html>');
+  w.document.close();w.print();
+});
+
+$('readDoc').addEventListener('click',async()=>{
+  const f=$('doc').files[0];if(!f)return alert('Pilih dokumen dahulu');
+  $('status').textContent='Membaca dokumen...';
+  try{
+    let t='';
+    if(f.name.toLowerCase().endsWith('.pdf')){
+      if(!window.pdfjsLib)throw new Error('Pustaka PDF tidak termuat. Periksa koneksi internet.');
+      pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const p=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+      for(let i=1;i<=p.numPages;i++){const pg=await p.getPage(i),c=await pg.getTextContent();t+='\n--- HALAMAN '+i+' ---\n'+c.items.map(x=>x.str).join(' ')+'\n'}
+    }else{
+      if(!window.mammoth)throw new Error('Pustaka Word tidak termuat. Periksa koneksi internet.');
+      t=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;
+    }
+    $('text').value=t;$('status').textContent='Teks berhasil diekstrak. Rapikan sesuai format lalu tekan Masukkan ke Database.';
+  }catch(e){$('status').textContent='Gagal: '+e.message}
+});
+
+$('loadTemplate').addEventListener('click',()=>{$('text').value=TEMPLATE_TEKS;$('importResult').textContent='Contoh format dimasukkan. Edit lalu tekan "Masukkan ke Database".'});
+
+function parseRecipesFromText(raw){
+  const blocks=raw.split('---').map(b=>b.trim()).filter(Boolean),parsed=[];
+  for(let i=0;i<blocks.length;i++){
+    const lines=blocks[i].split('\n').map(l=>l.trim()).filter(Boolean);
+    const r={id:'imp-'+Date.now()+'-'+i,name:'',category:'Lainnya',base:100,note:'',method:'',spices:[]};
+    let inSpices=false;
+    for(let j=0;j<lines.length;j++){
+      const line=lines[j],low=line.toLowerCase();
+      if(low.indexOf('nama:')===0){r.name=line.slice(5).trim();inSpices=false}
+      else if(low.indexOf('kategori:')===0){r.category=line.slice(9).trim()||'Lainnya';inSpices=false}
+      else if(low.indexOf('porsi:')===0){r.base=Math.max(1,parseFloat(line.slice(6).replace(',','.'))||100);inSpices=false}
+      else if(low.indexOf('catatan:')===0){r.note=line.slice(8).trim();inSpices=false}
+      else if(low.indexOf('cara:')===0){r.method=line.slice(5).trim();inSpices=false}
+      else if(low.indexOf('bumbu:')===0){inSpices=true}
+      else if(inSpices&&line.charAt(0)==='-'){
+        const parts=line.slice(1).split('|').map(p=>p.trim());
+        if(parts.length>=2){
+          const qty=parseFloat(String(parts[1]).replace(',','.'));
+          if(parts[0]&&qty>0)r.spices.push({name:parts[0],qty:qty,unit:normUnit(parts[2]||'gram')});
+        }
+      }
+    }
+    if(r.name&&r.spices.length>0)parsed.push(r);
+  }
+  return parsed;
+}
+$('parseToDb').addEventListener('click',()=>{
+  const raw=$('text').value.trim();if(!raw)return alert('Isi atau ekstrak teks terlebih dahulu.');
+  const items=parseRecipesFromText(raw);
+  if(!items.length){$('importResult').textContent='Tidak ada resep valid yang terbaca. Pastikan memakai format NAMA:, PORSI:, BUMBU: (- nama | jumlah | satuan).';return}
+  db.recipes=db.recipes.concat(items);persist();
+  $('importResult').textContent='Berhasil menambahkan '+items.length+' resep ke Database Resep!';
+  alert(items.length+' resep berhasil masuk ke database.');
+});
+
+function render(){home();renderRecipes();if(!$('planner').classList.contains('hide'))renderPlanner();if(!$('orders').classList.contains('hide'))renderOrders()}
+render();
+if('serviceWorker'in navigator&&location.protocol.indexOf('http')===0){
+  addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+})();
+</script></body></html>
